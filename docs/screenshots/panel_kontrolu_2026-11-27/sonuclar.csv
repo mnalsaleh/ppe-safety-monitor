@@ -1,0 +1,5 @@
+﻿Tarih;Koşul;Kare sayısı;Kişi etiketi (bu kare);Kişi skoru;Baret durumu;Baret skoru;Yelek durumu;Yelek skoru;Görüntü
+2026-11-27;Baretsiz ve yeleksiz;1;P0;0,56;Belirsiz;;Belirsiz;;01_baretsiz_yeleksiz.png
+2026-11-27;Yalnız baret;1;P1;0,63;Aday eşleşti;0,78;Belirsiz;;02_yalniz_baret.png
+2026-11-27;Baret ve yelek;1;P1;0,76;Aday eşleşti;0,78;Aday eşleşti;0,75;03_baret_ve_yelek.png
+2026-11-27;Yalnız yelek;1;P1;0,71;Belirsiz;;Aday eşleşti;0,81;04_yalniz_yelek.png
