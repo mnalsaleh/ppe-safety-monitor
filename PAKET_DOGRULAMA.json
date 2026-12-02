@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-11-30T17:15:48+03:00",
+  "target": "Windows, CPython 3.12 x64",
+  "archive_unpacked_in_separate_directory": true,
+  "launched_from_outside_package": true,
+  "default_core_path_verified": true,
+  "all_components_check_only": "passed",
+  "python": {
+    "primary": {
+      "python": "3.12.10",
+      "pins": 41,
+      "package_origin": "unpacked venv"
+    },
+    "dev": {
+      "python": "3.12.10",
+      "pins": 5,
+      "package_origin": "unpacked venv"
+    },
+    "mediapipe": {
+      "python": "3.12.10",
+      "pins": 26,
+      "package_origin": "unpacked venv"
+    },
+    "primary_pip_check": "passed",
+    "mediapipe_pip_check": "passed",
+    "primary_install": "new venv installed with pip from cached wheel files",
+    "mediapipe_install": "verified installed package files copied into a new venv for this test"
+  },
+  "gpu_check": {
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "cuda": "13.0"
+  },
+  "recorded_video_checks": {
+    "0": {
+      "frames": 6,
+      "matched_frames": {
+        "helmet": 2,
+        "vest": 1,
+        "goggles": 1
+      },
+      "glove_states": {
+        "Belirsiz": 4,
+        "Eldivenli": 1,
+        "Çıplak el": 1
+      }
+    },
+    "cpu": {
+      "frames": 6,
+      "matched_frames": {
+        "helmet": 2,
+        "vest": 1,
+        "goggles": 1
+      },
+      "glove_states": {
+        "Belirsiz": 4,
+        "Eldivenli": 1,
+        "Çıplak el": 1
+      }
+    }
+  },
+  "controlled_alert": {
+    "frames": 29,
+    "visibility_explicitly_confirmed": true,
+    "sqlite_rows": [
+      [
+        "video",
+        "helmet",
+        2.0
+      ]
+    ],
+    "history_readback": "passed",
+    "database_location": "outputs/ppe_events.sqlite3"
+  },
+  "unit_tests": {
+    "passed": 55,
+    "subtests_passed": 14
+  },
+  "live_webcam_for_unpacked_archive": "pending"
+}

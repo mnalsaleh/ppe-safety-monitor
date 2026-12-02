@@ -14,6 +14,7 @@ from typing import Mapping, Sequence
 
 
 GEAR = ("helmet", "vest")
+GOGGLES = "goggles"
 # Provisional geometry guard, not a detector confidence threshold. A vest whose
 # top starts in the lower half of the Person box lacks upper-body support.
 # This does NOT distinguish a worn vest from a held vest in front of the chest.
@@ -52,12 +53,12 @@ class Box:
 
 @dataclass(frozen=True)
 class Detection:
-    kind: str  # Person, helmet or vest
+    kind: str
     box: Box
     confidence: float
 
     def __post_init__(self) -> None:
-        if self.kind not in ("Person", *GEAR):
+        if self.kind not in ("Person", *GEAR, GOGGLES):
             raise ValueError(f"Unsupported class: {self.kind}")
         if not isfinite(self.confidence) or not 0 <= self.confidence <= 1:
             raise ValueError("Confidence must be between 0 and 1")
@@ -71,10 +72,22 @@ class PersonDecision:
     matched_gear_detection_index: dict[str, int | None]
 
 
-def _gear_score(person: Box, gear: Box, kind: str) -> float | None:
+def _gear_score(person: Box, gear: Box, kind: str, frame_height: int) -> float | None:
     """Smaller proximity score for a plausible body-region association."""
     width, height = person.x2 - person.x1, person.y2 - person.y1
     cx, cy = gear.center
+    if kind == GOGGLES:
+        relative_y = (cy - person.y1) / height
+        # In close views the lower body may extend past the frame, placing the
+        # same eye position proportionally lower inside the visible person box.
+        eye_center_limit = 0.44 if person.y2 >= frame_height - 1 else 0.39
+        if not (person.x1 <= cx <= person.x2 and
+                0.02 <= relative_y <= eye_center_limit and
+                gear.x2 - gear.x1 <= 0.80 * width and
+                gear.y2 - gear.y1 <= 0.28 * height):
+            return None
+        relative_x = (cx - person.center[0]) / width
+        return abs(relative_x) + abs(relative_y - 0.20)
     if not person.x1 - .08 * width <= cx <= person.x2 + .08 * width:
         return None
     relative_y = (cy - person.y1) / height
@@ -114,20 +127,21 @@ def evaluate_frame(
     if not (0 <= roi.x1 < roi.x2 <= frame_width and
             0 <= roi.y1 < roi.y2 <= frame_height):
         raise ValueError("ROI must be inside the image")
-    if any(kind not in GEAR for kind in enabled):
-        raise ValueError("Only helmet and vest controls are supported")
+    if any(kind not in (*GEAR, GOGGLES) for kind in enabled):
+        raise ValueError("Unsupported equipment control")
+    equipment = (*GEAR, GOGGLES) if GOGGLES in enabled else GEAR
     people = [(i, det) for i, det in enumerate(detections) if det.kind == "Person"]
     matched: dict[tuple[int, str], int] = {}
     ambiguous: set[tuple[int, str]] = set()
     uncertain_vest_region: set[tuple[int, str]] = set()
 
     for gear_index, gear in enumerate(detections):
-        if gear.kind not in GEAR:
+        if gear.kind not in equipment:
             continue
         candidates = sorted(
             (score, person_index)
             for person_index, person in people
-            if (score := _gear_score(person.box, gear.box, gear.kind)) is not None
+            if (score := _gear_score(person.box, gear.box, gear.kind, frame_height)) is not None
         )
         if not candidates:
             continue
@@ -157,7 +171,7 @@ def evaluate_frame(
         in_roi = roi.contains(person.box.center)
         states: dict[str, State] = {}
         gear_indices: dict[str, int | None] = {}
-        for kind in GEAR:
+        for kind in equipment:
             key = (person_index, kind)
             gear_indices[kind] = matched.get(key) if in_roi and kind in enabled else None
             if not in_roi:
@@ -174,7 +188,7 @@ def evaluate_frame(
             else:
                 explicitly_visible = visibility.get(person_index, {}).get(kind) is True
                 # A head cut by the image top cannot support an absence claim.
-                top_clipped = kind == "helmet" and person.box.y1 <= 0
+                top_clipped = kind in ("helmet", GOGGLES) and person.box.y1 <= 0
                 states[kind] = (State.POSSIBLE_MISSING if explicitly_visible and
                                 not top_clipped else State.UNKNOWN)
         decisions.append(PersonDecision(person_index, in_roi, states, gear_indices))
