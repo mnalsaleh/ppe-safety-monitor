@@ -4,6 +4,8 @@ Bu bitirme projesi, tek izleme alanında kimlik bilgisi toplamadan KKD durumunu 
 
 ## GitHub kaynak kopyası
 
+[Windows demo ZIP'ini indir](https://github.com/mnalsaleh/ppe-safety-monitor/releases/download/windows-demo-2026-11-30/PPE_Safety_Monitor_Windows_2026-11-30.zip)
+
 Bu dal 30 Kasım 2026 Windows demosunun kaynaklarını içerir. Kamerayla hazır kullanım için üç modelin de bulunduğu `PPE_Safety_Monitor_Windows_2026-11-30.zip` dosyasını kullan. GitHub kaynak kopyasını kullanıyorsan aynı ZIP'ten şu dosyaları belirtilen göreli konumlara kopyala:
 
 - `models/koruyucu_gozluk_v6.pt`
